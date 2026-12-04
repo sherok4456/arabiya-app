@@ -175,7 +175,7 @@ p.sub{color:var(--mut);font-size:13px;margin:-6px 2px 12px}
 "use strict";
 /* ============ الإعدادات ============ */
 const FIREBASE_CONFIG = null;
-const ADMIN_EMAILS = ['sherok4456@gmail.com','ahmedmehleb0000@icloud.com'];
+const ADMIN_EMAILS = ['sherok4456@gmail.com','ahmedmehleb0000@icloud.com','admin@arabiya.demo'];
 const DEFAULTS = {
   phone:'01019699979', vcash:'01019699979',
   wa:'https://chat.whatsapp.com/KgjWhkQZD0B6T86uA4emfM?s=cl&p=i&mlu=4&ilr=4&iam=2',
@@ -257,6 +257,9 @@ function makeDemoFirebase(){
   if(!db){const d=new Date();d.setDate(d.getDate()+1);const iso=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
     db={c:{trips:{t1:{from:'شبين الكوم',to:'الجمالية',date:iso,time:'07:00',backTime:'16:00',seats:14,taken:0,prices:{go:30,back:30,round:55},stops:['دكرنس','المنصورة','المنزلة','الجمالية','كوبري الشرقاوي'],driverUid:'',driverName:'',payMode:'hold',holdMins:30,closeMins:60,status:'open',photo:'',createdAt:Date.now()},
       t2:{from:'الجمالية',to:'شبين الكوم',date:iso,time:'15:00',seats:10,taken:0,prices:{go:30,back:30,round:55},stops:['دكرنس','المنصورة'],driverUid:'',driverName:'',payMode:'now',holdMins:20,closeMins:60,status:'open',photo:'',createdAt:Date.now()}},users:{},bookings:{},settings:{}},auth:{},session:null}}
+  db.auth=db.auth||{};db.c.users=db.c.users||{};
+  if(!Object.values(db.auth).some(x=>x.email==='admin@arabiya.demo')){db.auth.u_admin={email:'admin@arabiya.demo',salt:'995aeede6c871318',hash:'d379445b95e1e09727a32a8602646c1e63c910c51844f8dc0f6af587176abf71'};db.c.users.u_admin={name:'الإدارة',phone:'',email:'admin@arabiya.demo',role:'admin',photo:'',createdAt:Date.now()};try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+  const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
   const L=new Set();let seq=0;
   const save=()=>{localStorage.setItem(KEY,JSON.stringify(db))};
   const note=()=>{save();setTimeout(()=>L.forEach(f=>f()),0)};
@@ -285,7 +288,7 @@ function makeDemoFirebase(){
   const find=e=>Object.entries(db.auth).find(([u,a])=>a.email.toLowerCase()===String(e).toLowerCase());
   function authObj(main){return{
     onAuthStateChanged(cb){if(main){authCb=cb;setTimeout(()=>cb(sessUser()),0)}return()=>{}},
-    signInWithEmailAndPassword(e,p){const f=find(e);if(!f)return Promise.reject({code:'auth/invalid-credential'});if(f[1].pass!==p)return Promise.reject({code:'auth/invalid-credential'});db.session=f[0];note();authCb&&authCb(sessUser());return Promise.resolve({user:sessUser()})},
+    signInWithEmailAndPassword(e,p){const f=find(e);if(!f)return Promise.reject({code:'auth/invalid-credential'});const go=()=>{db.session=f[0];note();authCb&&authCb(sessUser());return {user:sessUser()}};if(f[1].hash)return sha(f[1].salt+p).then(h=>{if(h!==f[1].hash)throw{code:'auth/invalid-credential'};return go()});if(f[1].pass!==p)return Promise.reject({code:'auth/invalid-credential'});return Promise.resolve(go())},
     createUserWithEmailAndPassword(e,p){if(!/^\S+@\S+\.\S+$/.test(e))return Promise.reject({code:'auth/invalid-email'});if(p.length<6)return Promise.reject({code:'auth/weak-password'});if(find(e))return Promise.reject({code:'auth/email-already-in-use'});
       const uid='u'+gid();db.auth[uid]={email:e,pass:p};if(main){db.session=uid}note();if(main)authCb&&authCb(sessUser());return Promise.resolve({user:mkUser(uid,db.auth[uid])})},
     signOut(){if(main){db.session=null;note();authCb&&authCb(null)}return Promise.resolve()},
