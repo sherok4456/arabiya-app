@@ -175,7 +175,7 @@ p.sub{color:var(--mut);font-size:13px;margin:-6px 2px 12px}
 "use strict";
 /* ============ الإعدادات ============ */
 const FIREBASE_CONFIG = null;
-const ADMIN_EMAIL = 'sherok4456@gmail.com';
+const ADMIN_EMAILS = ['sherok4456@gmail.com','ahmedmehleb0000@icloud.com'];
 const DEFAULTS = {
   phone:'01019699979', vcash:'01019699979',
   wa:'https://chat.whatsapp.com/KgjWhkQZD0B6T86uA4emfM?s=cl&p=i&mlu=4&ilr=4&iam=2',
@@ -320,7 +320,7 @@ function boot(){
     if(u){
       unsubs.push(fs.collection('users').doc(u.uid).onSnapshot(async s=>{
         if(!s.exists){ // أول دخول: ننشئ الملف
-          const role=(ADMIN_EMAIL&&u.email&&u.email.toLowerCase()===ADMIN_EMAIL.toLowerCase())?'admin':'user';
+          const role=(u.email&&ADMIN_EMAILS.includes(u.email.toLowerCase()))?'admin':'user';
           const p=window.__pendingProfile||{};
           try{await fs.collection('users').doc(u.uid).set({name:p.name||u.displayName||'مستخدم',phone:p.phone||'',email:u.email||'',role,photo:'',createdAt:Date.now()})}catch(e){console.warn(e)}
           return}
